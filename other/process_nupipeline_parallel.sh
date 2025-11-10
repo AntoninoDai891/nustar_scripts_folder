@@ -2,7 +2,7 @@
 # ==============================================================================
 # Batch NuSTAR processing script with parallel execution
 # ==============================================================================
-# Usage: bash process_nustar.sh <CONFIG_FILE>
+# Usage: bash process_nustar_parallel.sh <CONFIG_FILE>
 
 CONFIG_FILE="$1"
 if [ -z "$CONFIG_FILE" ]; then
@@ -13,6 +13,16 @@ fi
 # Load configuration
 source "$CONFIG_FILE"
 
+# -------------------------------
+# Create output directory
+# -------------------------------
+echo "Ensuring output directory exists: $BASE_OUTPUT_DIR"
+mkdir -p "$BASE_OUTPUT_DIR"
+if [ $? -ne 0 ]; then
+    echo "ERROR: Could not create output directory $BASE_OUTPUT_DIR"
+    echo "Please check permissions."
+    exit 1
+fi
 # -------------------------------
 # Disable interactive prompts
 # -------------------------------
@@ -54,7 +64,7 @@ echo "Processing ${#OBSIDS[@]} ObsIDs..."
 for OBSID in "${OBSIDS[@]}"; do
     echo "$OBSID"
 done | xargs -P "$N_CORES" -n 1 -I {} bash -c \
-    './process_nupipeline_worker.sh "$@"' _ {} "$BASE_INPUT_DIR" "$BASE_OUTPUT_DIR" "$SRC_RA" "$SRC_DEC" "$CLOBBER"
+	'./process_nupipeline_worker.sh "$1" "$2"' _ "$CONFIG_FILE" {}
 
 echo "=== NuSTAR pipeline processing completed ==="
 

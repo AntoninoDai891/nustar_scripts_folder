@@ -12,7 +12,7 @@ set -euo pipefail
 # --- Input Validation ---
 if [[ $# -ne 1 ]]; then
   echo "Usage: $0 <CONFIG_FILE>"
-  echo "       This script requires 'analyze_variability_worker.sh' to be in the same directory."
+  echo "       This script requires 'analyze_variability_worker.py' to be in the same directory."
   exit 1
 fi
 
@@ -24,7 +24,7 @@ fi
 
 # Get the directory where this script is located
 SCRIPT_DIR=$(dirname "$(readlink -f "$0")")
-WORKER_SCRIPT="${SCRIPT_DIR}/analyze_variability_worker.sh"
+WORKER_SCRIPT="${SCRIPT_DIR}/analyze_variability_worker.py" # Now calls the .py script
 
 if [[ ! -f "$WORKER_SCRIPT" ]]; then
     echo "ERROR: Worker script not found: $WORKER_SCRIPT"
@@ -77,8 +77,9 @@ for OBS_ID in $OBSIDS; do
     # We have a free slot, launch the next job
     echo "--- Spawning variability job for $OBS_ID ---"
     
-    # Call the worker script with the config file and the ObsID
-    "$WORKER_SCRIPT" "$CONFIG_FILE" "$OBS_ID" &
+    # Call the python worker script with python -u (unbuffered)
+    # This ensures Python errors print to the log immediately
+    python -u "$WORKER_SCRIPT" "$CONFIG_FILE" "$OBS_ID" &
     
     sleep 1 # Small sleep to let the job start
 done
